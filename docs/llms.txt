@@ -25,6 +25,7 @@ Install: npm install paga-ts
   - [Customer registration and KYC](https://teamtrustbridge.github.io/paga-ts-docs/customers.html): Open a Paga account for a customer, with identity documents if you need them. (4 operations)
 - [All operations](https://teamtrustbridge.github.io/paga-ts-docs/reference.html): Every documented operation, with endpoints and hash fields.
 - [Webhooks](https://teamtrustbridge.github.io/paga-ts-docs/webhooks.html): Every callback, and how to verify it.
+- [Error codes](https://teamtrustbridge.github.io/paga-ts-docs/errors.html): Business response codes, Collect status codes, and Direct Debit mandate and charge codes.
 
 ## Operations
 
@@ -90,3 +91,118 @@ Install: npm install paga-ts
 - `verifyMandateCallback` — Direct Debit mandate callback. Hash: statusCode + timeStamp + accountNumber + bankName + referenceNumber + mandateStatus.
 - `verifyChargeCallback` — Direct Debit charge callback. Hash: statusCode + referenceNumber + accountReference + amount.
 - `parseUsdPaymentWebhook` — USD (ACH, Wire and Swift) payment webhook. No signature.
+
+## Error codes
+
+### Business API response codes (field: responseCode)
+
+#### Success
+
+- `0` `SUCCESS` — Success The transaction was processed.
+- `1` `BULK_PARTIAL_SUCCESS` — Bulk money transfer: partial success, or empty request Treat as success, but go through the items in the response to see which transfers failed.
+
+#### Pending
+
+- `3` `PENDING` — Pending The transaction is still processing. Check the transaction status, or for money transfers wait for the notification at your statusCallbackUrl.
+
+#### Unknown outcome — check the status first
+
+- `-1` `UNKNOWN_ERROR` — Unknown error **Don't ask your customer to retry.** The request failed, but the transfer may have succeeded. Check the transaction status with the original reference number. For money transfers, you can also wait for the notification.
+- `105` `DUPLICATE_REFERENCE` — Duplicate reference **Don't retry.** Paga has already logged this transaction. Check its status with the reference number, or for money transfers, wait for the notification.
+- `135` `UNKNOWN_REFERENCE_NUMBER` — Unknown reference number The transaction may have been dropped by validation, or hasn't synced yet. Resubmit it straight away with the exact same reference number. If Paga returns a validation error, such as Invalid Amount, ask your customer to fix it. If it returns 105 Duplicate reference, the transaction exists, so check its status.
+
+#### Service and integration
+
+- `-2` `UNSUPPORTED_OPERATION` — Unsupported operation Integration error. Check the API documentation for the supported methods.
+- `2` `BULK_ALL_FAILED` — Bulk money transfer: all failed System or operation error. Safe to ask your customer to retry with a new reference number.
+- `109` `AIRTIME_ERROR` — Buy airtime error Service-specific error. Safe to retry with a new reference number.
+- `132` `INVALID_PROCESS_CHANNEL` — Invalid process channel Integration error. The channel isn't permitted for this operation.
+
+#### Validation
+
+- `-9` `INVALID_PROCESS_TYPE` — Invalid process type Validation error. Check the payload requirements.
+- `-8` `MISSING_PROCESS_TYPE` — Missing process type Validation error. Check the payload requirements.
+- `-4` `MISSING_REFERENCE_NUMBER` — Missing reference number Validation error. Make sure referenceNumber is sent.
+- `-3` `INVALID_BULK_OPERATION_SIZE` — Invalid bulk operation size Validation error. Check the bulk limits and retry.
+- `116` `INVALID_AMOUNT` — Invalid amount Validation error. Check for negative numbers, invalid formats or missing decimals.
+- `117` `MISSING_PARAMETER` — Missing required parameter Validation error. Review the documentation for the specific endpoint.
+- `123` `INVALID_PHONE_NUMBER` — Invalid phone number Validation error. Check the length and the country code.
+- `124` `INVALID_FIRST_NAME` — Invalid first name Validation error. Make sure there are no special characters or numbers.
+- `125` `INVALID_LAST_NAME` — Invalid last name Validation error. Make sure there are no special characters or numbers.
+- `126` `INVALID_USERNAME` — Invalid username Validation error. Check the username rules.
+- `127` `INVALID_EMAIL` — Invalid email Validation error. Check the email format.
+- `130` `INVALID_NAME` — Invalid name Validation error. The name format was rejected.
+- `134` `INVALID_DATE_OF_BIRTH` — Invalid date of birth Validation error. Check the date format, such as YYYY-MM-DD, and the age rules.
+- `140` `REFERENCE_NUMBER_TOO_LONG` — Reference number exceeds the maximum length of 50 characters Validation error. Shorten or regenerate the reference number.
+
+#### Limits and balance
+
+- `136` `EXCEEDS_TRANSACTION_LIMIT` — Exceeds transaction limit Limit error. The requested amount is too high.
+- `137` `BELOW_MINIMUM` — Below minimum transaction limit Limit error. The requested amount is too low.
+- `138` `EXCEEDS_ACCOUNT_LIMIT` — Exceeds account limit Limit error. The account has reached a velocity or volume cap.
+- `139` `INSUFFICIENT_BALANCE` — Insufficient balance Balance error. Fund the source account before retrying.
+
+#### Destination account
+
+- `4` `INVALID_ACCOUNT_NUMBER` — Deposit to bank: invalid account number Destination error. Ask your customer to check the account number.
+- `101` `INVALID_BANK` — Invalid bank Destination error. The bank code or UUID isn't recognised.
+- `103` `DISABLED_ACCOUNT` — Disabled or inactive account Destination error. The receiving account can't accept funds.
+- `107` `INVALID_RECIPIENT_ACCOUNT` — Invalid recipient account Destination error. Ask your customer to check the recipient's details.
+- `114` `INVALID_ACCOUNT` — Invalid account Destination error. The account is invalid or closed.
+- `115` `INVALID_BANK_ACCOUNT` — Invalid bank account Destination error. The account is invalid or closed.
+- `133` `DESTINATION_BANK_NOT_FOUND` — Can't find destination bank Destination error. The bank might be offline or delisted.
+
+#### Identity and access
+
+- `104` `INVALID_PRINCIPAL` — Invalid principal in use Authentication error. Check your API credentials or user context.
+- `106` `INVALID_SOURCE_OF_FUNDS` — Invalid source of funds Identity error. The specified funding source isn't allowed.
+- `108` `INVALID_ORGANISATION_USER` — Invalid organisation user Identity error. Check user permissions.
+- `110` `INVALID_ORGANISATION` — Invalid organisation Identity error. Check your merchant or organisation configuration.
+- `111` `INVALID_CUSTOMER` — Invalid customer Identity error. The customer profile can't be verified.
+- `112` `INVALID_BILLER` — Invalid biller name, or the biller service doesn't exist Identity error. The biller might be decommissioned or misspelled.
+- `113` `INVALID_USER` — Invalid user Identity error. The user profile can't be verified.
+- `118` `INVALID_USER_IDENTIFIER` — Invalid user identifier Identity error. Check the format of the ID you're sending.
+- `119` `INVALID_PROCESS` — Invalid process Identity or system error. The requested workflow is invalid.
+- `129` `LOCKED_USER_ACCOUNT` — Locked user account Security error. The account needs unlocking by Paga support.
+- `131` `INVALID_MERCHANT` — Invalid merchant Identity error. The merchant account can't be verified.
+
+#### Customer profile and KYC
+
+- `120` `PHOTO_ALREADY_SET` — Photo already set User profile error. An existing photo can't be overwritten with this flow.
+- `121` `INVALID_IMAGE_TYPE` — Invalid image type User profile error. Make sure the image is a supported format, such as JPG or PNG.
+- `122` `INVALID_IDENTIFICATION_DETAILS` — Invalid identification details KYC error. The ID details don't match, or are invalid.
+- `128` `EMAIL_ALREADY_EXISTS` — Email already exists User profile error. Ask your customer to log in or use a different email.
+
+### Collect API status codes (field: statusCode)
+
+#### statusCode values
+
+- `0` `SUCCESS` — SUCCESS
+- `1` `IN_PROCESS` — IN_PROCESS
+- `2` `PARTIAL_PAYMENT` — PARTIAL_PAYMENT
+- `-1` `SYSTEM_ERROR` — SYSTEM_ERROR
+- `-2` `REQUEST_EXPIRED` — REQUEST_EXPIRED
+- `-3` `REQUEST_CANCELLED` — REQUEST_CANCELLED
+- `114` `FAILED` — FAILED
+- `115` `FAILED_NON_REFUNDABLE` — FAILED
+- `121` `NOT_FOUND` — NOT FOUND
+
+### Direct Debit mandate status codes (field: statusCode)
+
+#### Mandate statusCode values
+
+- `003` `PENDING` — Pending. Created, but not yet authorised
+- `004` `VERIFIED` — Verified. The customer authorised it; waiting for the bank
+- `0` `APPROVED` — Approved. Ready to charge
+- `005` `REJECTED` — Rejected. The authorisation was declined
+- `006` `UNKNOWN` — Unknown. The processor can't confirm the status
+- `007` `NOT_FOUND` — Not found. No mandate matches the details
+
+### Direct Debit charge status codes (field: data.statusCode)
+
+#### Charge statusCode values
+
+- `0` `CHARGED` — Charged successfully.
+- `1` `PENDING` — Pending. Wait for the callback.
+- `-1` `INVALID` — Invalid: wrong details, expired mandate or limit exceeded.
+- `-4` `UNKNOWN` — Unknown. Check again before retrying.

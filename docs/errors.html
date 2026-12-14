@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error codes — paga-ts</title>
+<meta name="description" content="Every Paga error and status code, its SDK constant, and what to do next.">
+<link rel="canonical" href="https://teamtrustbridge.github.io/paga-ts-docs/errors.html">
+<meta property="og:title" content="Error codes — paga-ts">
+<meta property="og:description" content="Every Paga error and status code, its SDK constant, and what to do next.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://teamtrustbridge.github.io/paga-ts-docs/errors.html">
+<meta name="generator" content="paga-docs-builder">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+<nav class="sidebar" aria-label="Documentation">
+  <a class="brand" href="index.html">
+    <span class="brand-name">Paga Engine</span>
+    <span class="brand-language">TypeScript</span>
+  </a>
+  <li><a href="index.html">Getting started</a></li>
+<div class="nav-group"><p class="nav-heading">Accept payments</p><ul class="nav-list">
+<li><a href="checkout.html">Checkout</a></li>
+<li><a href="collection.html">Collection</a></li>
+<li><a href="refunds.html">Refunds</a></li>
+<li><a href="direct-debit.html">Direct Debit</a></li>
+</ul></div>
+<div class="nav-group"><p class="nav-heading">Make payments</p><ul class="nav-list">
+<li><a href="money-transfer.html">Money Transfer</a></li>
+<li><a href="airtime.html">Airtime and data</a></li>
+<li><a href="bill-payment.html">Bill payment</a></li>
+<li><a href="status.html">Transaction status</a></li>
+</ul></div>
+<div class="nav-group"><p class="nav-heading">Manage accounts</p><ul class="nav-list">
+<li><a href="business-account.html">Business account</a></li>
+<li><a href="subsidiary.html">Subsidiary accounts</a></li>
+<li><a href="persistent.html">Persistent accounts</a></li>
+<li><a href="customers.html">Customers</a></li>
+</ul></div>
+<div class="nav-group"><p class="nav-heading">Reference</p><ul class="nav-list">
+<li><a href="reference.html">All operations</a></li>
+<li><a href="webhooks.html">Webhooks</a></li>
+<li><a href="errors.html" aria-current="page">Error codes</a></li>
+</ul></div>
+</nav>
+<div class="main">
+  <div class="topbar">
+    <button class="button menu-toggle" data-menu-toggle type="button" aria-expanded="false" aria-label="Toggle navigation">Menu</button>
+    <span class="topbar-spacer"></span>
+    <button class="button" data-theme-toggle type="button" aria-label="Toggle the colour theme">☾</button>
+  </div>
+  <main class="content" id="main">
+<h1>Error codes</h1>
+<p class="lead">The code vocabularies Paga returns, and what each code means before you retry.</p>
+
+<div class="callout">
+  <p class="callout-title">Never resend an unknown outcome</p>
+  <p><code>-1</code>, <code>105</code> and <code>135</code> do not mean the money failed to move. Check the transaction status with the original reference number first — a new reference can pay twice. Wait five seconds before the first status check.</p>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <p class="toc-heading">On this page</p>
+  <ul>
+    <li><a href="#codes-business">Business API response codes</a></li>
+    <li><a href="#codes-collect">Collect API status codes</a></li>
+    <li><a href="#codes-mandate">Direct Debit mandate status codes</a></li>
+    <li><a href="#codes-charge">Direct Debit charge status codes</a></li>
+  </ul>
+</nav>
+
+<section id="codes-business" data-code-family="business">
+  <h2>Business API response codes</h2>
+  <p>Every Business API response carries a responseCode. 0 means success; look up every other code before you act — some mean pending or unknown, not failed.</p>
+  <p>Response field: <code>responseCode</code></p>
+
+  <h3 id="codes-business-success">Success</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Success — 2 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business-0" data-code="0" data-constant="SUCCESS"><td><code>0</code></td><td><code>SUCCESS</code></td><td>Success</td><td>The transaction was processed.</td></tr>
+      <tr id="code-business-1" data-code="1" data-constant="BULK_PARTIAL_SUCCESS"><td><code>1</code></td><td><code>BULK_PARTIAL_SUCCESS</code></td><td>Bulk money transfer: partial success, or empty request</td><td>Treat as success, but go through the items in the response to see which transfers failed.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-pending">Pending</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Pending — 1 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business-3" data-code="3" data-constant="PENDING"><td><code>3</code></td><td><code>PENDING</code></td><td>Pending</td><td>The transaction is still processing. Check the transaction status, or for money transfers wait for the notification at your statusCallbackUrl.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-unknown-outcome">Unknown outcome — check the status first</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Unknown outcome — check the status first — 3 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business--1" data-code="-1" data-constant="UNKNOWN_ERROR"><td><code>-1</code></td><td><code>UNKNOWN_ERROR</code></td><td>Unknown error</td><td>**Don't ask your customer to retry.** The request failed, but the transfer may have succeeded. Check the transaction status with the original reference number. For money transfers, you can also wait for the notification.</td></tr>
+      <tr id="code-business-105" data-code="105" data-constant="DUPLICATE_REFERENCE"><td><code>105</code></td><td><code>DUPLICATE_REFERENCE</code></td><td>Duplicate reference</td><td>**Don't retry.** Paga has already logged this transaction. Check its status with the reference number, or for money transfers, wait for the notification.</td></tr>
+      <tr id="code-business-135" data-code="135" data-constant="UNKNOWN_REFERENCE_NUMBER"><td><code>135</code></td><td><code>UNKNOWN_REFERENCE_NUMBER</code></td><td>Unknown reference number</td><td>The transaction may have been dropped by validation, or hasn't synced yet. Resubmit it straight away with the exact same reference number. If Paga returns a validation error, such as Invalid Amount, ask your customer to fix it. If it returns 105 Duplicate reference, the transaction exists, so check its status.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-service-and-integration">Service and integration</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Service and integration — 4 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business--2" data-code="-2" data-constant="UNSUPPORTED_OPERATION"><td><code>-2</code></td><td><code>UNSUPPORTED_OPERATION</code></td><td>Unsupported operation</td><td>Integration error. Check the API documentation for the supported methods.</td></tr>
+      <tr id="code-business-2" data-code="2" data-constant="BULK_ALL_FAILED"><td><code>2</code></td><td><code>BULK_ALL_FAILED</code></td><td>Bulk money transfer: all failed</td><td>System or operation error. Safe to ask your customer to retry with a new reference number.</td></tr>
+      <tr id="code-business-109" data-code="109" data-constant="AIRTIME_ERROR"><td><code>109</code></td><td><code>AIRTIME_ERROR</code></td><td>Buy airtime error</td><td>Service-specific error. Safe to retry with a new reference number.</td></tr>
+      <tr id="code-business-132" data-code="132" data-constant="INVALID_PROCESS_CHANNEL"><td><code>132</code></td><td><code>INVALID_PROCESS_CHANNEL</code></td><td>Invalid process channel</td><td>Integration error. The channel isn't permitted for this operation.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-validation">Validation</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Validation — 14 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business--9" data-code="-9" data-constant="INVALID_PROCESS_TYPE"><td><code>-9</code></td><td><code>INVALID_PROCESS_TYPE</code></td><td>Invalid process type</td><td>Validation error. Check the payload requirements.</td></tr>
+      <tr id="code-business--8" data-code="-8" data-constant="MISSING_PROCESS_TYPE"><td><code>-8</code></td><td><code>MISSING_PROCESS_TYPE</code></td><td>Missing process type</td><td>Validation error. Check the payload requirements.</td></tr>
+      <tr id="code-business--4" data-code="-4" data-constant="MISSING_REFERENCE_NUMBER"><td><code>-4</code></td><td><code>MISSING_REFERENCE_NUMBER</code></td><td>Missing reference number</td><td>Validation error. Make sure referenceNumber is sent.</td></tr>
+      <tr id="code-business--3" data-code="-3" data-constant="INVALID_BULK_OPERATION_SIZE"><td><code>-3</code></td><td><code>INVALID_BULK_OPERATION_SIZE</code></td><td>Invalid bulk operation size</td><td>Validation error. Check the bulk limits and retry.</td></tr>
+      <tr id="code-business-116" data-code="116" data-constant="INVALID_AMOUNT"><td><code>116</code></td><td><code>INVALID_AMOUNT</code></td><td>Invalid amount</td><td>Validation error. Check for negative numbers, invalid formats or missing decimals.</td></tr>
+      <tr id="code-business-117" data-code="117" data-constant="MISSING_PARAMETER"><td><code>117</code></td><td><code>MISSING_PARAMETER</code></td><td>Missing required parameter</td><td>Validation error. Review the documentation for the specific endpoint.</td></tr>
+      <tr id="code-business-123" data-code="123" data-constant="INVALID_PHONE_NUMBER"><td><code>123</code></td><td><code>INVALID_PHONE_NUMBER</code></td><td>Invalid phone number</td><td>Validation error. Check the length and the country code.</td></tr>
+      <tr id="code-business-124" data-code="124" data-constant="INVALID_FIRST_NAME"><td><code>124</code></td><td><code>INVALID_FIRST_NAME</code></td><td>Invalid first name</td><td>Validation error. Make sure there are no special characters or numbers.</td></tr>
+      <tr id="code-business-125" data-code="125" data-constant="INVALID_LAST_NAME"><td><code>125</code></td><td><code>INVALID_LAST_NAME</code></td><td>Invalid last name</td><td>Validation error. Make sure there are no special characters or numbers.</td></tr>
+      <tr id="code-business-126" data-code="126" data-constant="INVALID_USERNAME"><td><code>126</code></td><td><code>INVALID_USERNAME</code></td><td>Invalid username</td><td>Validation error. Check the username rules.</td></tr>
+      <tr id="code-business-127" data-code="127" data-constant="INVALID_EMAIL"><td><code>127</code></td><td><code>INVALID_EMAIL</code></td><td>Invalid email</td><td>Validation error. Check the email format.</td></tr>
+      <tr id="code-business-130" data-code="130" data-constant="INVALID_NAME"><td><code>130</code></td><td><code>INVALID_NAME</code></td><td>Invalid name</td><td>Validation error. The name format was rejected.</td></tr>
+      <tr id="code-business-134" data-code="134" data-constant="INVALID_DATE_OF_BIRTH"><td><code>134</code></td><td><code>INVALID_DATE_OF_BIRTH</code></td><td>Invalid date of birth</td><td>Validation error. Check the date format, such as YYYY-MM-DD, and the age rules.</td></tr>
+      <tr id="code-business-140" data-code="140" data-constant="REFERENCE_NUMBER_TOO_LONG"><td><code>140</code></td><td><code>REFERENCE_NUMBER_TOO_LONG</code></td><td>Reference number exceeds the maximum length of 50 characters</td><td>Validation error. Shorten or regenerate the reference number.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-limits-and-balance">Limits and balance</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Limits and balance — 4 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business-136" data-code="136" data-constant="EXCEEDS_TRANSACTION_LIMIT"><td><code>136</code></td><td><code>EXCEEDS_TRANSACTION_LIMIT</code></td><td>Exceeds transaction limit</td><td>Limit error. The requested amount is too high.</td></tr>
+      <tr id="code-business-137" data-code="137" data-constant="BELOW_MINIMUM"><td><code>137</code></td><td><code>BELOW_MINIMUM</code></td><td>Below minimum transaction limit</td><td>Limit error. The requested amount is too low.</td></tr>
+      <tr id="code-business-138" data-code="138" data-constant="EXCEEDS_ACCOUNT_LIMIT"><td><code>138</code></td><td><code>EXCEEDS_ACCOUNT_LIMIT</code></td><td>Exceeds account limit</td><td>Limit error. The account has reached a velocity or volume cap.</td></tr>
+      <tr id="code-business-139" data-code="139" data-constant="INSUFFICIENT_BALANCE"><td><code>139</code></td><td><code>INSUFFICIENT_BALANCE</code></td><td>Insufficient balance</td><td>Balance error. Fund the source account before retrying.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-destination-account">Destination account</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Destination account — 7 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business-4" data-code="4" data-constant="INVALID_ACCOUNT_NUMBER"><td><code>4</code></td><td><code>INVALID_ACCOUNT_NUMBER</code></td><td>Deposit to bank: invalid account number</td><td>Destination error. Ask your customer to check the account number.</td></tr>
+      <tr id="code-business-101" data-code="101" data-constant="INVALID_BANK"><td><code>101</code></td><td><code>INVALID_BANK</code></td><td>Invalid bank</td><td>Destination error. The bank code or UUID isn't recognised.</td></tr>
+      <tr id="code-business-103" data-code="103" data-constant="DISABLED_ACCOUNT"><td><code>103</code></td><td><code>DISABLED_ACCOUNT</code></td><td>Disabled or inactive account</td><td>Destination error. The receiving account can't accept funds.</td></tr>
+      <tr id="code-business-107" data-code="107" data-constant="INVALID_RECIPIENT_ACCOUNT"><td><code>107</code></td><td><code>INVALID_RECIPIENT_ACCOUNT</code></td><td>Invalid recipient account</td><td>Destination error. Ask your customer to check the recipient's details.</td></tr>
+      <tr id="code-business-114" data-code="114" data-constant="INVALID_ACCOUNT"><td><code>114</code></td><td><code>INVALID_ACCOUNT</code></td><td>Invalid account</td><td>Destination error. The account is invalid or closed.</td></tr>
+      <tr id="code-business-115" data-code="115" data-constant="INVALID_BANK_ACCOUNT"><td><code>115</code></td><td><code>INVALID_BANK_ACCOUNT</code></td><td>Invalid bank account</td><td>Destination error. The account is invalid or closed.</td></tr>
+      <tr id="code-business-133" data-code="133" data-constant="DESTINATION_BANK_NOT_FOUND"><td><code>133</code></td><td><code>DESTINATION_BANK_NOT_FOUND</code></td><td>Can't find destination bank</td><td>Destination error. The bank might be offline or delisted.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-identity-and-access">Identity and access</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Identity and access — 11 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business-104" data-code="104" data-constant="INVALID_PRINCIPAL"><td><code>104</code></td><td><code>INVALID_PRINCIPAL</code></td><td>Invalid principal in use</td><td>Authentication error. Check your API credentials or user context.</td></tr>
+      <tr id="code-business-106" data-code="106" data-constant="INVALID_SOURCE_OF_FUNDS"><td><code>106</code></td><td><code>INVALID_SOURCE_OF_FUNDS</code></td><td>Invalid source of funds</td><td>Identity error. The specified funding source isn't allowed.</td></tr>
+      <tr id="code-business-108" data-code="108" data-constant="INVALID_ORGANISATION_USER"><td><code>108</code></td><td><code>INVALID_ORGANISATION_USER</code></td><td>Invalid organisation user</td><td>Identity error. Check user permissions.</td></tr>
+      <tr id="code-business-110" data-code="110" data-constant="INVALID_ORGANISATION"><td><code>110</code></td><td><code>INVALID_ORGANISATION</code></td><td>Invalid organisation</td><td>Identity error. Check your merchant or organisation configuration.</td></tr>
+      <tr id="code-business-111" data-code="111" data-constant="INVALID_CUSTOMER"><td><code>111</code></td><td><code>INVALID_CUSTOMER</code></td><td>Invalid customer</td><td>Identity error. The customer profile can't be verified.</td></tr>
+      <tr id="code-business-112" data-code="112" data-constant="INVALID_BILLER"><td><code>112</code></td><td><code>INVALID_BILLER</code></td><td>Invalid biller name, or the biller service doesn't exist</td><td>Identity error. The biller might be decommissioned or misspelled.</td></tr>
+      <tr id="code-business-113" data-code="113" data-constant="INVALID_USER"><td><code>113</code></td><td><code>INVALID_USER</code></td><td>Invalid user</td><td>Identity error. The user profile can't be verified.</td></tr>
+      <tr id="code-business-118" data-code="118" data-constant="INVALID_USER_IDENTIFIER"><td><code>118</code></td><td><code>INVALID_USER_IDENTIFIER</code></td><td>Invalid user identifier</td><td>Identity error. Check the format of the ID you're sending.</td></tr>
+      <tr id="code-business-119" data-code="119" data-constant="INVALID_PROCESS"><td><code>119</code></td><td><code>INVALID_PROCESS</code></td><td>Invalid process</td><td>Identity or system error. The requested workflow is invalid.</td></tr>
+      <tr id="code-business-129" data-code="129" data-constant="LOCKED_USER_ACCOUNT"><td><code>129</code></td><td><code>LOCKED_USER_ACCOUNT</code></td><td>Locked user account</td><td>Security error. The account needs unlocking by Paga support.</td></tr>
+      <tr id="code-business-131" data-code="131" data-constant="INVALID_MERCHANT"><td><code>131</code></td><td><code>INVALID_MERCHANT</code></td><td>Invalid merchant</td><td>Identity error. The merchant account can't be verified.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="codes-business-customer-profile-and-kyc">Customer profile and KYC</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Customer profile and KYC — 4 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-business-120" data-code="120" data-constant="PHOTO_ALREADY_SET"><td><code>120</code></td><td><code>PHOTO_ALREADY_SET</code></td><td>Photo already set</td><td>User profile error. An existing photo can't be overwritten with this flow.</td></tr>
+      <tr id="code-business-121" data-code="121" data-constant="INVALID_IMAGE_TYPE"><td><code>121</code></td><td><code>INVALID_IMAGE_TYPE</code></td><td>Invalid image type</td><td>User profile error. Make sure the image is a supported format, such as JPG or PNG.</td></tr>
+      <tr id="code-business-122" data-code="122" data-constant="INVALID_IDENTIFICATION_DETAILS"><td><code>122</code></td><td><code>INVALID_IDENTIFICATION_DETAILS</code></td><td>Invalid identification details</td><td>KYC error. The ID details don't match, or are invalid.</td></tr>
+      <tr id="code-business-128" data-code="128" data-constant="EMAIL_ALREADY_EXISTS"><td><code>128</code></td><td><code>EMAIL_ALREADY_EXISTS</code></td><td>Email already exists</td><td>User profile error. Ask your customer to log in or use a different email.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="codes-collect" data-code-family="collect">
+  <h2>Collect API status codes</h2>
+  <p>Collect API operations report a statusCode as a string. &quot;0&quot; means success.</p>
+  <p>Response field: <code>statusCode</code></p>
+
+  <h3 id="codes-collect-collect-status">statusCode values</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>statusCode values — 9 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-collect-0" data-code="0" data-constant="SUCCESS"><td><code>0</code></td><td><code>SUCCESS</code></td><td>SUCCESS</td><td></td></tr>
+      <tr id="code-collect-1" data-code="1" data-constant="IN_PROCESS"><td><code>1</code></td><td><code>IN_PROCESS</code></td><td>IN_PROCESS</td><td></td></tr>
+      <tr id="code-collect-2" data-code="2" data-constant="PARTIAL_PAYMENT"><td><code>2</code></td><td><code>PARTIAL_PAYMENT</code></td><td>PARTIAL_PAYMENT</td><td></td></tr>
+      <tr id="code-collect--1" data-code="-1" data-constant="SYSTEM_ERROR"><td><code>-1</code></td><td><code>SYSTEM_ERROR</code></td><td>SYSTEM_ERROR</td><td></td></tr>
+      <tr id="code-collect--2" data-code="-2" data-constant="REQUEST_EXPIRED"><td><code>-2</code></td><td><code>REQUEST_EXPIRED</code></td><td>REQUEST_EXPIRED</td><td></td></tr>
+      <tr id="code-collect--3" data-code="-3" data-constant="REQUEST_CANCELLED"><td><code>-3</code></td><td><code>REQUEST_CANCELLED</code></td><td>REQUEST_CANCELLED</td><td></td></tr>
+      <tr id="code-collect-114" data-code="114" data-constant="FAILED"><td><code>114</code></td><td><code>FAILED</code></td><td>FAILED</td><td></td></tr>
+      <tr id="code-collect-115" data-code="115" data-constant="FAILED_NON_REFUNDABLE"><td><code>115</code></td><td><code>FAILED_NON_REFUNDABLE</code></td><td>FAILED</td><td></td></tr>
+      <tr id="code-collect-121" data-code="121" data-constant="NOT_FOUND"><td><code>121</code></td><td><code>NOT_FOUND</code></td><td>NOT FOUND</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="codes-mandate" data-code-family="mandate">
+  <h2>Direct Debit mandate status codes</h2>
+  <p>Use ProcessStatusId from Check mandate status to decide whether to charge; data.statusCode stays &quot;1&quot; / &quot;pending&quot; throughout.</p>
+  <p>Response field: <code>statusCode</code></p>
+
+  <h3 id="codes-mandate-mandate-status">Mandate statusCode values</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Mandate statusCode values — 6 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-mandate-003" data-code="003" data-constant="PENDING"><td><code>003</code></td><td><code>PENDING</code></td><td>Pending. Created, but not yet authorised</td><td></td></tr>
+      <tr id="code-mandate-004" data-code="004" data-constant="VERIFIED"><td><code>004</code></td><td><code>VERIFIED</code></td><td>Verified. The customer authorised it; waiting for the bank</td><td></td></tr>
+      <tr id="code-mandate-0" data-code="0" data-constant="APPROVED"><td><code>0</code></td><td><code>APPROVED</code></td><td>Approved. Ready to charge</td><td></td></tr>
+      <tr id="code-mandate-005" data-code="005" data-constant="REJECTED"><td><code>005</code></td><td><code>REJECTED</code></td><td>Rejected. The authorisation was declined</td><td></td></tr>
+      <tr id="code-mandate-006" data-code="006" data-constant="UNKNOWN"><td><code>006</code></td><td><code>UNKNOWN</code></td><td>Unknown. The processor can't confirm the status</td><td></td></tr>
+      <tr id="code-mandate-007" data-code="007" data-constant="NOT_FOUND"><td><code>007</code></td><td><code>NOT_FOUND</code></td><td>Not found. No mandate matches the details</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="codes-charge" data-code-family="charge">
+  <h2>Direct Debit charge status codes</h2>
+  <p>The result of a charge against an approved mandate.</p>
+  <p>Response field: <code>data.statusCode</code></p>
+
+  <h3 id="codes-charge-charge-status">Charge statusCode values</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>Charge statusCode values — 4 codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr id="code-charge-0" data-code="0" data-constant="CHARGED"><td><code>0</code></td><td><code>CHARGED</code></td><td>Charged successfully.</td><td></td></tr>
+      <tr id="code-charge-1" data-code="1" data-constant="PENDING"><td><code>1</code></td><td><code>PENDING</code></td><td>Pending. Wait for the callback.</td><td></td></tr>
+      <tr id="code-charge--1" data-code="-1" data-constant="INVALID"><td><code>-1</code></td><td><code>INVALID</code></td><td>Invalid: wrong details, expired mandate or limit exceeded.</td><td></td></tr>
+      <tr id="code-charge--4" data-code="-4" data-constant="UNKNOWN"><td><code>-4</code></td><td><code>UNKNOWN</code></td><td>Unknown. Check again before retrying.</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<h2 id="next">Next</h2>
+<ul>
+  <li><a href="reference.html">All operations</a></li>
+  <li><a href="webhooks.html">Webhooks</a></li>
+  <li><a href="index.html">Getting started</a></li>
+</ul>
+  </main>
+  <footer class="footer">
+    <span>Unofficial community documentation. Not built, endorsed or supported by Paga.</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/TeamTrustBridge/paga-ts">paga-ts on GitHub</a>
+      <a href="operations.json">operations.json</a>
+      <a href="llms.txt">llms.txt</a>
+      <a href="https://github.com/TeamTrustBridge/paga">All Paga SDKs</a>
+    </nav>
+  </footer>
+</div>
+</div>
+<script src="assets/script.js" defer></script>
+</body>
+</html>
